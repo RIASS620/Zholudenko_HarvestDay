@@ -5,22 +5,28 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UI;
 
+
+//Дуже великий клас, вжако буде підтримувати я б подумав за те що б розділити за відповідальностями
 public class GameManager2D : MonoBehaviour
 {
     public static GameManager2D Instance;
 
-    [Header("Параметри гри")]
-    public float roundDuration = 30f;
+    [Header("Параметри гри")] //1 клас
+    //Данні потрібно захищати, публічне поле легко змінити
+    [field: SerializeField] public float roundDuration { get; private set; }= 30f;
     public float timeRemaining = 30f;
     public int score = 0;
     public int targetScore = 5;
     public int currentRound = 1;
     public float spawnInterval = 1.2f;
 
-    [Header("Шанси спавну")]
+    [Header("Шанси спавну")] //клас
     [Range(0, 100)] public int goldenCarrotChance = 10;
+    [Header("Префаби")]
+    public GameObject carrotPrefab;
+    public GameObject goldenCarrotPrefab;
 
-    [Header("Посилання на ui тексти")]
+    [Header("Посилання на ui тексти")] //3клас
     public TextMeshProUGUI roundText;
     public TextMeshProUGUI scoreText;
     public TextMeshProUGUI timerText;
@@ -33,16 +39,14 @@ public class GameManager2D : MonoBehaviour
     public GameObject upgradePanel;
     public GameObject pausePanel;
 
-    [Header("Префаби")]
-    public GameObject carrotPrefab;
-    public GameObject goldenCarrotPrefab;
-
+    
     [Header("Кнопки Апгрейдів")]
     public Button[] upgradeButtons;
 
     [Header("Текстури Апгрейдів")]
     public Sprite[] upgradeSprites;
 
+    //4 клас
     [Header("Звуки, музика")]
     public AudioSource musicSource;       
     public AudioSource sfxSource;        
@@ -58,6 +62,7 @@ public class GameManager2D : MonoBehaviour
 
     void Awake()
     {
+        //Подивись що таке патерн SingleTone
         Instance = this;
     }
 
@@ -223,6 +228,7 @@ public class GameManager2D : MonoBehaviour
 
         upgradePanel.SetActive(false);
 
+        //Теги краще не використоувати є багато куди кращих способів 
         ClearTag("Respawn");
         ClearTag("Finish");
         ClearTag("Poop");
@@ -254,6 +260,7 @@ public class GameManager2D : MonoBehaviour
 
     void ClearTag(string tagName)
     {
+        //Це дуже по продуктивності бʼє, при спавні можна зберігати собі обʼєкти
         GameObject[] objects = GameObject.FindGameObjectsWithTag(tagName);
         foreach (GameObject obj in objects) Destroy(obj);
     }
@@ -358,6 +365,7 @@ public class GameManager2D : MonoBehaviour
 
     private void SetMainGameplayUI(bool state)
     {
+        //замість окремої активації кожного обʼєкту можна активувати один батьківський
         if (roundText != null) roundText.gameObject.SetActive(state);
         if (scoreText != null) scoreText.gameObject.SetActive(state);
         if (timerText != null) timerText.gameObject.SetActive(state);
